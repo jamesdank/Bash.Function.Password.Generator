@@ -1,0 +1,77 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+	# No access logs. Discard runtime errors too: older builds may include request metadata.
+	log {
+		output discard
+	}
+}
+
+(security_headers) {
+	header {
+		Cache-Control "no-store, max-age=0"
+		Pragma "no-cache"
+		Expires "0"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+	}
+}
+
+# TLS example: supply real hostnames and certificate/key paths. Still loopback-only.
+https://protected.example.invalid:9443 {
+	bind 127.0.0.1
+	tls /etc/rotating-password/tls/fullchain.pem /etc/rotating-password/tls/privkey.pem
+	route {
+		import security_headers
+		forward_auth unix//run/rotating-password/auth.sock {
+			uri /verify
+			header_up -Cookie
+			header_up -Proxy-Authorization
+			transport http {
+				dial_timeout 1s
+				response_header_timeout 3s
+			}
+		}
+		# Keep credentials out of any future protected application.
+		request_header -Authorization
+		request_header -Proxy-Authorization
+		request_header -Cookie
+		request_header -Remote-User
+		request_header -X-Forwarded-User
+		respond "Protected page. Authentication succeeded." 200
+	}
+	handle_errors {
+		import security_headers
+		respond "Authentication temporarily unavailable." 503
+	}
+}
+
+# The backend independently verifies the separate viewer password on every request.
+https://display.example.invalid:9444 {
+	bind 127.0.0.1
+	tls /etc/rotating-password/tls/fullchain.pem /etc/rotating-password/tls/privkey.pem
+	route {
+		import security_headers
+		@display path / /app.js /style.css /api/current
+		handle @display {
+			reverse_proxy unix//run/rotating-password/auth.sock {
+				header_up -Cookie
+				header_up -Proxy-Authorization
+				transport http {
+					dial_timeout 1s
+					response_header_timeout 3s
+				}
+			}
+		}
+		handle {
+			respond "Not found." 404
+		}
+	}
+	handle_errors {
+		import security_headers
+		respond "Password display temporarily unavailable." 503
+	}
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotating access password</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+<p class="eyebrow">PRIVATE ACCESS</p>
+<h1>Your current password</h1>
+<p class="description">Use <strong>guest</strong> as the username on the protected page.
+A new password replaces this one every five minutes.</p>
+<section aria-label="Current access credential">
+<p id="status" role="status">Connecting securely…</p>
+<code id="password" aria-label="Current password">Waiting for authentication</code>
+<div class="controls"><span id="countdown">—</span><button id="copy" disabled>Copy password</button></div>
+</section>
+<p class="note">This display uses your separate <strong>viewer</strong> passphrase.
+Keep this window private. Closing it does not necessarily clear your browser’s saved Basic Authentication credentials.</p>
+<noscript>JavaScript is required to refresh the password and hide expired values.</noscript>
+</main>
+</body>
+</html>
