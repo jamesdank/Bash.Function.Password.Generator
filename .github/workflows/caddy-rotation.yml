@@ -38,7 +38,7 @@ jobs:
           checksums="caddy_"$CADDY_VERSION"_checksums.txt"
           curl -fsSL --retry 3 -o "$archive" "$release/$archive"
           curl -fsSL --retry 3 -o "$checksums" "$release/$checksums"
-          sha256sum --check --ignore-missing "$checksums"
+          sha512sum --check --ignore-missing "$checksums"
           tar -xzf "$archive" caddy
           echo "$RUNNER_TEMP/caddy-test" >> "$GITHUB_PATH"
       - name: Version, configuration and dependency checks

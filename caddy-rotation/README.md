@@ -96,7 +96,7 @@ The Python suite covers generation policy, exact boundaries, skipped windows, cl
 
 The integration tests launch actual Caddy and Python child processes on temporary ports/sockets. They verify HTTP and trusted test-certificate HTTPS, expiry, separate viewer/guest credentials, blocked internal routes, stripped downstream credentials, single-instance locking, fail-closed outages, recovery and absence of test credentials in process output. The tests terminate only their own child PIDs. OpenSSL generates throwaway certificates. No production services/configuration are used.
 
-If Caddy is absent, integration tests explicitly skip; the unit tests can still run. A skipped run is **not full validation**. Set CADDY_BIN to an installed binary or put caddy on PATH. CI downloads official release binaries, verifies their published SHA-256 checksum files, runs preflight, and executes the integration tests. JavaScript tests simulate delayed responses, expiry, visibility, offline state and browser page restoration; they are not a visual/browser-engine test.
+If Caddy is absent, integration tests explicitly skip; the unit tests can still run. A skipped run is **not full validation**. Set CADDY_BIN to an installed binary or put caddy on PATH. CI downloads official release binaries, verifies their published SHA-512 checksum files, runs preflight, and executes the integration tests. JavaScript tests simulate delayed responses, expiry, visibility, offline state and browser page restoration; they are not a visual/browser-engine test.
 
 For a faster manual trial only, serve accepts --interval 10. systemd defaults remain 300 seconds.
 
