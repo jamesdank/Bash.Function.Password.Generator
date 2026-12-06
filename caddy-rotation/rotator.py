@@ -15,7 +15,7 @@ import logging
 import math
 import os
 from pathlib import Path
-import re
+import resource
 import secrets
 import socket
 import stat
@@ -263,6 +263,7 @@ def setup_viewer(path):
 
 
 def serve(socket_path, viewer_path, interval):
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     import uvicorn
     path = Path(socket_path)
     parent = path.parent.stat()

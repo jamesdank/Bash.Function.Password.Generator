@@ -129,6 +129,9 @@ class CaddyTests(unittest.TestCase):
                 backend = launch_auth()
                 wait_for(lambda: uds.exists())
                 self.assertEqual(uds.stat().st_mode & 0o777, 0o660)
+                limits = Path("/proc/" + str(backend.pid) + "/limits").read_text()
+                core_line = next(line for line in limits.splitlines() if line.startswith("Max core file size"))
+                self.assertEqual(core_line.split()[4:6], ["0", "0"])
                 proxy = subprocess.Popen([CADDY, "run", "--config", str(config_path), "--adapter", "caddyfile"],
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment)
                 processes.append(proxy)

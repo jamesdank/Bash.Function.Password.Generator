@@ -1,6 +1,5 @@
 {
 	admin off
-	persist_config off
 	auto_https off
 	# No access logs. Discard runtime errors too: older builds may include request metadata.
 	log {
